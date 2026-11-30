@@ -143,8 +143,18 @@ function isDateInPeriod(date, period) {
  * '1999-01-05T02:20:00.000Z' => '1/5/1999, 2:20:00 AM'
  * '2010-12-15T22:59:00.000Z' => '12/15/2010, 10:59:00 PM'
  */
-function formatDate(/* date */) {
-  throw new Error('Not implemented');
+function formatDate(date) {
+  const dateObject = new Date(date);
+  const year = dateObject.getFullYear();
+  const month = dateObject.getMonth() + 1;
+  const day = dateObject.getUTCDate();
+  const hours = dateObject.getUTCHours();
+  const periodHours = hours > 12 ? Math.abs(12 - hours) : hours;
+  const min = dateObject.getUTCMinutes().toString().padStart(2, '0');
+  const sec = dateObject.getUTCSeconds().toString().padStart(2, '0');
+  const interval = hours < 12 ? 'AM' : 'PM';
+
+  return `${month}/${day}/${year}, ${periodHours}:${min}:${sec} ${interval}`;
 }
 
 /**
@@ -159,8 +169,16 @@ function formatDate(/* date */) {
  * 12, 2023 => 10
  * 1, 2024 => 8
  */
-function getCountWeekendsInMonth(/* month, year */) {
-  throw new Error('Not implemented');
+function getCountWeekendsInMonth(month, year) {
+  let counter = 0;
+
+  for (let index = 1; index <= getCountDaysInMonth(month, year); index += 1) {
+    const dayNumber = new Date(year, month - 1, index, 12).getDay();
+    if (!dayNumber || dayNumber === 6) {
+      counter += 1;
+    }
+  }
+  return counter;
 }
 
 /**
@@ -176,8 +194,11 @@ function getCountWeekendsInMonth(/* month, year */) {
  * Date(2024, 0, 31) => 5
  * Date(2024, 1, 23) => 8
  */
-function getWeekNumberByDate(/* date */) {
-  throw new Error('Not implemented');
+function getWeekNumberByDate(date) {
+  const firstJan = new Date(date.getFullYear(), 0, 1);
+  const msPerWeek = 24 * 60 * 60 * 1000 * 7;
+
+  return Math.floor((date.getTime() - firstJan.getTime()) / msPerWeek) + 1;
 }
 
 /**
